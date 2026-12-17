@@ -119,7 +119,7 @@ test.describe("Registration tests", () => {
     await expect(registrationPage.repeatPasswordInput).toHaveClass(
       /is-invalid/,
     );
-    await expect(page.getByText("Passwords do not match.")).toBeVisible();
+    await expect(page.getByText("Passwords do not match")).toBeVisible();
   });
 
   test("Should show error when Last name is empty", async ({ page }) => {
