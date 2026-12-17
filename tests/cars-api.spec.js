@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 let apiContext;
+let createdCarId;
 
 test.beforeAll(async ({ playwright }) => {
   apiContext = await playwright.request.newContext({
@@ -11,6 +12,16 @@ test.beforeAll(async ({ playwright }) => {
     },
     storageState: "playwright/.auth/user.json",
   });
+});
+
+test.afterEach(async () => {
+  if (createdCarId !== undefined) {
+    const response = await apiContext.delete(`/api/cars/${createdCarId}`);
+
+    createdCarId = undefined;
+
+    expect(response.ok()).toBeTruthy();
+  }
 });
 
 test.afterAll(async () => {
@@ -26,14 +37,17 @@ test("Should create a car with valid data", async () => {
     },
   });
 
-  expect(response.status()).toBe(201);
-
   const body = await response.json();
+
+  createdCarId = body.data?.id;
+
+  expect(response.status()).toBe(201);
 
   expect(body.status).toBe("ok");
 
   expect(body.data).toEqual(
     expect.objectContaining({
+      id: expect.any(Number),
       carBrandId: 1,
       carModelId: 1,
       mileage: 122,
