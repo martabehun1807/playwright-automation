@@ -1,0 +1,32 @@
+name: Playwright Docker Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  playwright-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t playwright-tests .
+
+      - name: Run Playwright tests in Docker
+        env:
+          BASE_URL: ${{ secrets.BASE_URL }}
+          HTTP_USERNAME: ${{ secrets.HTTP_USERNAME }}
+          HTTP_PASSWORD: ${{ secrets.HTTP_PASSWORD }}
+          USER_EMAIL: ${{ secrets.USER_EMAIL }}
+          USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
+        run: |
+          docker run --rm --ipc=host \
+            -e BASE_URL \
+            -e HTTP_USERNAME \
+            -e HTTP_PASSWORD \
+            -e USER_EMAIL \
+            -e USER_PASSWORD \
+            playwright-tests
